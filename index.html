@@ -42,7 +42,7 @@ $("clear").onclick=async()=>{if(!confirm("Hapus status Emergency Stop? Task tida
 $("refresh").onclick=load;$("logout").onclick=async()=>{await sb.auth.signOut();$("app").classList.add("hidden");$("auth").classList.remove("hidden");$("connection").textContent="OFFLINE"};
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderList(id,items,fn,empty){$(id).innerHTML=items.length?items.slice(0,8).map(fn).join(""):empty}
-async function load(){const tables=["task_runs","task_events","reward_entries","control_requests","system_control"];const results=await Promise.all(tables.map(t=>sb.from(t).select("*").order("created_at",{ascending:false}).limit(30)));
+async function load(){const tables=["task_runs","task_events","reward_entries","control_requests","system_control"];const results=await Promise.all(tables.map(t=>sb.from(t).select("*").limit(30)));
 for(let i=0;i<results.length;i++){if(results[i].error){console.warn(tables[i],results[i].error.message)}}
 const [tasks,events,rewards,requests,controls]=results.map(x=>x.data||[]);
 $("active").textContent=tasks.filter(x=>["running","queued"].includes(x.status)).length;
