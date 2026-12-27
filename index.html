@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071426"><meta name="description" content="REWARD HUNTER — crypto rewards control center">
+<title>REWARD HUNTER</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243e;--line:#294564;--txt:#eef5ff;--muted:#9bb0ca;--green:#40d5a0;--yellow:#ffd447;--red:#ff6678}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#18395b 0,var(--bg) 55%);color:var(--txt);font:16px system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 50px}.top{display:flex;align-items:center;justify-content:space-between;margin:10px 0 24px}.brand{display:flex;gap:12px;align-items:center;font-weight:900;letter-spacing:1.5px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ffd447,#40d5a0);color:#071426;display:grid;place-items:center;font-weight:1000;font-size:20px}.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 10px;font-size:12px;color:var(--muted)}
+.card{background:linear-gradient(145deg,rgba(16,36,62,.96),rgba(10,27,47,.96));border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 34px #0002}.eyebrow{font-size:11px;letter-spacing:1.5px;color:var(--muted);font-weight:800}.target{font-size:42px;font-weight:900;letter-spacing:-2px;margin:4px 0;color:var(--green)}h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.metric{font-size:26px;font-weight:850;margin-top:6px}.btn{border:0;border-radius:13px;padding:14px 16px;font-weight:800;font-size:15px;background:var(--yellow);color:#071426;width:100%;cursor:pointer;margin-top:9px}.btn.secondary{background:#1b3655;color:var(--txt);border:1px solid var(--line)}.btn.danger{background:#542638;color:#fff;border:1px solid #a94b61}input{width:100%;background:#071629;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--txt);font-size:16px;margin:7px 0 12px}label{font-size:13px;color:var(--muted)}.notice{border-left:3px solid var(--yellow);padding:10px 12px;background:#ffd44712;border-radius:8px;color:#e8dfb7;font-size:13px;line-height:1.5}.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.list{font-size:13px;color:var(--muted);line-height:1.6}.item{padding:10px 0;border-bottom:1px solid #29456488}.item:last-child{border:0}.ok{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:420px){.target{font-size:36px}.card{padding:15px}.grid{gap:9px}}
+</style></head>
+<body><main>
+<header class="top"><div class="brand"><div class="logo">RH</div><div>REWARD HUNTER<div class="muted" style="font-size:11px;font-weight:500;letter-spacing:0">CRYPTO REWARDS CONTROL</div></div></div><span class="pill" id="connection">OFFLINE</span></header>
+<section id="auth" class="card"><h1>Selamat datang</h1><p class="muted">Masuk atau buat akun untuk membuka dashboard pribadi.</p><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="email@example.com"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password pribadi"><button class="btn" id="login">Login</button><button class="btn secondary" id="signup">Buat akun</button><p id="authMsg" class="list" aria-live="polite">Jangan bagikan password atau kode OTP kepada siapa pun.</p></section>
+<div id="app" class="hidden">
+<section class="card"><div class="eyebrow">TARGET HARIAN · BUKAN JAMINAN</div><div class="row"><div class="target">$1–$3+</div><span class="pill">CRYPTO</span></div><p class="muted" style="margin-bottom:0">Target awal, bukan batas maksimum. Hanya reward crypto yang benar-benar diterima yang dihitung.</p></section>
+<div class="grid"><section class="card"><div class="eyebrow">REWARD CRYPTO HARI INI</div><div class="metric" id="earned">$0.00</div></section><section class="card"><div class="eyebrow">TUGAS AKTIF</div><div class="metric" id="active">0</div></section><section class="card"><div class="eyebrow">TUGAS SELESAI</div><div class="metric" id="completed">0</div></section><section class="card"><div class="eyebrow">PERMINTAAN ANTRE</div><div class="metric" id="queued">0</div></section></div>
+<section class="card"><div class="row"><h2>Status sistem</h2><span class="pill warn">Worker belum aktif</span></div><div class="notice">Dashboard dan antrean siap. Worker pencarian/pengerjaan belum dipasang. Menekan pemindaian hanya mencatat permintaan; tidak menjalankan tugas atau menghasilkan uang saat ini.</div><p class="list">Filter: Indonesia · crypto payout · KYC STRICT. Sumber yang mewajibkan KYC untuk pendaftaran atau penarikan harus dikecualikan. Tidak menggunakan VPN, identitas palsu, akun ganda, atau bot yang melanggar ketentuan.</p><button class="btn" id="scan">Minta pemindaian peluang</button><button class="btn secondary" id="refresh">Refresh dashboard</button></section>
+<section class="card"><h2>Emergency Stop</h2><p class="muted">Hentikan permintaan/aktivitas sistem melalui backend jika worker kelak sudah aktif.</p><button class="btn danger" id="stop">AKTIFKAN EMERGENCY STOP</button><button class="btn secondary" id="clear">Hapus status stop</button></section>
+<section class="card"><h2>Aktivitas terbaru</h2><div id="events" class="list">Belum ada aktivitas.</div></section>
+<section class="card"><h2>Permintaan sistem</h2><div id="requests" class="list">Belum ada permintaan.</div><button class="btn secondary" id="logout">Logout</button></section>
+</div><footer>REWARD HUNTER · Private account data · Never share your seed phrase or private key.</footer></main>
+<script>
+(function(){
+const SUPABASE_URL="https://gojgiwyuiddktnzgwwlp.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_uIfXAzGtSWBORtHxNI5P4A_MltfLgpt";
+const $=id=>document.getElementById(id);
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+function msg(t){$("authMsg").textContent=t}
+async function auth(mode){msg("Memproses...");const email=$("email").value.trim(),password=$("password").value;if(!email||!password){msg("Isi email dan password terlebih dahulu.");return}
+const result=mode==="signup"?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+if(result.error){msg(result.error.message);return}if(mode==="signup"&&!result.data.session){msg("Akun dibuat. Periksa email Anda untuk konfirmasi, lalu login.");return}msg("Berhasil.");await start()}
+$("login").onclick=()=>auth("login");$("signup").onclick=()=>auth("signup");
+async function api(action,extra={}){const {data}=await sb.auth.getSession();if(!data.session)throw Error("Sesi login berakhir. Silakan login kembali.");const r=await fetch(SUPABASE_URL+"/functions/v1/mobile-control",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+data.session.access_token},body:JSON.stringify({action,...extra})});const j=await r.json();if(!r.ok)throw Error(j.error||"Permintaan gagal");return j}
+async function queue(type,payload={}){try{const r=await api("queue_request",{request_type:type,payload});alert(r.message||"Permintaan masuk antrean.");await load()}catch(e){alert(e.message)}}
+$("scan").onclick=()=>queue("scan_opportunities",{country:"ID",payout:"any_crypto",kyc_policy:"strict",target_daily_usd_min:1,target_daily_usd_goal:3,allow_above_goal:true});
+$("stop").onclick=async()=>{if(!confirm("Aktifkan Emergency Stop?"))return;try{const r=await api("emergency_stop",{reason:"User requested emergency stop"});alert(r.message);await load()}catch(e){alert(e.message)}};
+$("clear").onclick=async()=>{if(!confirm("Hapus status Emergency Stop? Task tidak otomatis dimulai ulang."))return;try{const r=await api("clear_emergency_stop");alert(r.message);await load()}catch(e){alert(e.message)}};
+$("refresh").onclick=load;$("logout").onclick=async()=>{await sb.auth.signOut();$("app").classList.add("hidden");$("auth").classList.remove("hidden");$("connection").textContent="OFFLINE"};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderList(id,items,fn,empty){$(id).innerHTML=items.length?items.slice(0,8).map(fn).join(""):empty}
+async function load(){const tables=["task_runs","task_events","reward_entries","control_requests","system_control"];const results=await Promise.all(tables.map(t=>sb.from(t).select("*").order("created_at",{ascending:false}).limit(30)));
+for(let i=0;i<results.length;i++){if(results[i].error){console.warn(tables[i],results[i].error.message)}}
+const [tasks,events,rewards,requests,controls]=results.map(x=>x.data||[]);
+$("active").textContent=tasks.filter(x=>["running","queued"].includes(x.status)).length;
+$("completed").textContent=tasks.filter(x=>x.status==="completed").length;
+$("queued").textContent=requests.filter(x=>x.status==="queued").length;
+const today=new Date().toISOString().slice(0,10);const earned=rewards.filter(x=>["received","paid_out"].includes(x.status)&&["USD","USDC","USDT"].includes(String(x.currency||"").toUpperCase())&&String(x.recorded_at||"").slice(0,10)===today).reduce((a,x)=>a+Number(x.amount||0),0);
+$("earned").textContent="$"+earned.toFixed(2);
+renderList("events",events,x=>'<div class="item"><b>'+esc(x.event_type||"event")+'</b> · '+esc(x.message||"")+'<br>'+esc(x.severity||"info")+'</div>',"Belum ada aktivitas.");
+renderList("requests",requests,x=>'<div class="item"><b>'+esc(x.request_type)+'</b> · '+esc(x.status)+'<br>'+esc(x.created_at||"")+'</div>',"Belum ada permintaan.");
+const stopped=controls.some(x=>x.emergency_stop);$("connection").textContent=stopped?"STOP AKTIF":"ONLINE";$("connection").className="pill "+(stopped?"bad":"ok");
+}
+async function start(){const {data}=await sb.auth.getSession();if(!data.session)return;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("connection").textContent="ONLINE";await load();sb.channel("rh-live").on("postgres_changes",{event:"*",schema:"public"},load).subscribe()}
+sb.auth.getSession().then(({data})=>{if(data.session)start()});sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session){$("app").classList.add("hidden");$("auth").classList.remove("hidden")}});
+})();
+</script></body></html>
